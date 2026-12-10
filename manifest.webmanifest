@@ -1,0 +1,10 @@
+{
+  "name": "Respiratory Care Assistant",
+  "short_name": "Respiratory Care",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b121a",
+  "theme_color": "#101923",
+  "description": "Offline-first personal respiratory care workspace",
+  "icons": []
+}

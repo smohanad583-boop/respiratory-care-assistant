@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101923">
+  <meta name="description" content="Offline-first personal respiratory care assistant">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+  <title>Respiratory Care Assistant</title>
+</head>
+<body>
+  <div id="lockScreen" class="lock-screen">
+    <div class="lock-card">
+      <div class="brand-mark">RC</div>
+      <p class="eyebrow">PERSONAL CLINICAL WORKSPACE</p>
+      <h1>Respiratory Care<br>Assistant</h1>
+      <p class="muted">Your workspace is stored on this device.</p>
+      <form id="unlockForm">
+        <label for="passphrase">Workspace passphrase</label>
+        <input id="passphrase" type="password" autocomplete="current-password" minlength="8" placeholder="At least 8 characters" required>
+        <button class="primary full" id="unlockBtn" type="submit">Unlock workspace</button>
+      </form>
+      <p id="lockHint" class="hint">First time here? Create a passphrase to initialize your encrypted local workspace.</p>
+      <p class="tiny muted">Keep your passphrase safe. It cannot be recovered if lost.</p>
+    </div>
+  </div>
+
+  <div id="app" class="app-shell hidden">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark small">RC</div>
+        <div><strong>Respiratory Care</strong><span>ASSISTANT</span></div>
+      </div>
+      <div class="top-actions">
+        <span id="connectionStatus" class="status-pill"><i></i> Offline ready</span>
+        <button class="icon-button" id="backupBtn" aria-label="Backup" title="Backup">⇧</button>
+      </div>
+    </header>
+
+    <main id="mainContent" class="main-content">
+      <section class="view active" id="dashboardView">
+        <div class="page-heading">
+          <div><p class="eyebrow">OVERVIEW</p><h1>Dashboard</h1><p class="muted">Your daily respiratory care workspace.</p></div>
+          <button class="primary" data-action="add-patient">＋ Add patient</button>
+        </div>
+        <div class="stat-grid">
+          <article class="stat-card"><span class="stat-icon">♙</span><span class="stat-label">Active patients</span><strong id="statPatients">0</strong></article>
+          <article class="stat-card"><span class="stat-icon">◷</span><span class="stat-label">Visits today</span><strong id="statVisits">0</strong></article>
+          <article class="stat-card"><span class="stat-icon">✓</span><span class="stat-label">Tasks completed</span><strong id="statTasks">0/0</strong></article>
+        </div>
+        <div class="section-heading"><div><p class="eyebrow">WORKLIST</p><h2>Recent patients</h2></div><button class="text-button" data-nav="patients">View all →</button></div>
+        <div id="recentPatients" class="patient-list empty-state">No patients yet. Add your first patient to get started.</div>
+        <div class="section-heading"><div><p class="eyebrow">QUICK ACCESS</p><h2>Clinical tools</h2></div></div>
+        <div class="quick-grid">
+          <button class="quick-card" data-nav="scan"><span>▧</span><b>Smart Scan</b><small>Capture or select an image</small></button>
+          <button class="quick-card" data-nav="tasks"><span>☑</span><b>Daily Tasks</b><small>Track your workflow</small></button>
+          <button class="quick-card" data-nav="reports"><span>▤</span><b>Clinical Records</b><small>Review saved readings</small></button>
+        </div>
+      </section>
+
+      <section class="view" id="patientsView">
+        <div class="page-heading"><div><p class="eyebrow">PATIENT DIRECTORY</p><h1>Patients</h1><p class="muted">Maintain a longitudinal patient record.</p></div><button class="primary" data-action="add-patient">＋ Add</button></div>
+        <input id="patientSearch" class="search-input" type="search" placeholder="Search by name or room…">
+        <div id="patientList" class="patient-list empty-state">No patients found.</div>
+      </section>
+
+      <section class="view" id="patientDetailView">
+        <button class="back-button" data-nav="patients">← Patients</button>
+        <div id="patientDetail"></div>
+      </section>
+
+      <section class="view" id="tasksView">
+        <div class="page-heading"><div><p class="eyebrow">WORKFLOW</p><h1>Daily Tasks</h1><p class="muted">Tasks are saved on this iPhone.</p></div><button class="primary" data-action="add-task">＋ Add task</button></div>
+        <div id="taskList" class="task-list empty-state">No tasks yet.</div>
+      </section>
+
+      <section class="view" id="scanView">
+        <div class="page-heading"><div><p class="eyebrow">IMAGE INTAKE</p><h1>Smart Scan</h1><p class="muted">Capture a clinical image or choose one from Photos.</p></div></div>
+        <div class="notice"><b>Review required</b><p>Images and extracted values must be checked by a qualified clinician before they are entered into a patient record. This starter version does not send images to an AI service.</p></div>
+        <label class="field-label" for="scanPatient">Link to patient</label>
+        <select id="scanPatient"><option value="">Select patient (optional)</option></select>
+        <div class="scan-options">
+          <label class="scan-tile"><span class="scan-symbol">◎</span><b>Take photo</b><small>Use iPhone camera</small><input id="cameraInput" type="file" accept="image/*" capture="environment"></label>
+          <label class="scan-tile"><span class="scan-symbol">▧</span><b>Choose from Photos</b><small>Select an existing image</small><input id="photoInput" type="file" accept="image/*"></label>
+        </div>
+        <div id="scanPreview" class="scan-preview hidden"></div>
+        <div class="field"><label for="scanType">Image category</label><select id="scanType"><option>Patient List</option><option>Ventilator Screen</option><option>ABG Result</option><option>Medical Document</option><option>Other</option></select></div>
+        <div class="field"><label for="scanNotes">Notes</label><textarea id="scanNotes" rows="3" placeholder="Add context for later review…"></textarea></div>
+        <button id="saveScanBtn" class="primary full" disabled>Save image to local records</button>
+        <p class="tiny muted">Images are stored inside this browser's local workspace. Avoid using identifiable patient information until your organization has approved this workflow.</p>
+      </section>
+
+      <section class="view" id="reportsView">
+        <div class="page-heading"><div><p class="eyebrow">RECORDS</p><h1>Clinical Records</h1><p class="muted">Ventilator readings, ABG results and saved scans.</p></div></div>
+        <div id="recordsList" class="record-list empty-state">No clinical records yet.</div>
+      </section>
+
+      <section class="view" id="settingsView">
+        <div class="page-heading"><div><p class="eyebrow">PREFERENCES</p><h1>Settings</h1><p class="muted">Local storage and workspace tools.</p></div></div>
+        <div class="settings-card">
+          <h3>Data & privacy</h3>
+          <p>Workspace data is encrypted in this browser using your passphrase. It is not synchronized to a server.</p>
+          <button class="secondary full" id="exportBtn">Export encrypted backup</button>
+          <label class="secondary full file-button">Restore encrypted backup<input type="file" id="restoreInput" accept=".rca"></label>
+          <button class="danger-outline full" id="lockBtn">Lock workspace</button>
+        </div>
+        <div class="settings-card">
+          <h3>About this version</h3>
+          <p>Offline-first PWA starter · English interface · Personal device use.</p>
+          <p class="tiny muted">AI image interpretation, automated OCR, cloud sync and clinical decision support are not enabled in this starter build.</p>
+        </div>
+        <div class="notice warning"><b>Clinical safety</b><p>This tool is for organization and documentation support only. It is not a medical device and does not provide diagnosis, treatment recommendations or alarm interpretation. Verify every value against the source device or laboratory report.</p></div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Main navigation">
+      <button class="nav-item selected" data-nav="dashboard"><span>⌂</span><small>Home</small></button>
+      <button class="nav-item" data-nav="patients"><span>♙</span><small>Patients</small></button>
+      <button class="nav-item scan-nav" data-nav="scan"><span>▧</span><small>Smart Scan</small></button>
+      <button class="nav-item" data-nav="reports"><span>▤</span><small>Records</small></button>
+      <button class="nav-item" data-nav="settings"><span>⚙</span><small>Settings</small></button>
+    </nav>
+  </div>
+
+  <dialog id="modal">
+    <form method="dialog" class="modal-card" id="modalForm">
+      <div class="modal-header"><h2 id="modalTitle">Add patient</h2><button class="icon-button" value="cancel" aria-label="Close">×</button></div>
+      <div id="modalBody"></div>
+      <div class="modal-actions"><button class="secondary" value="cancel">Cancel</button><button class="primary" id="modalSave" value="default">Save</button></div>
+    </form>
+  </dialog>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
